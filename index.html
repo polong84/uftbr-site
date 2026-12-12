@@ -141,6 +141,11 @@ function fit(f){ // grow the frame to its page's height when the browser allows 
     const set = () => { free(); const h = Math.ceil(Math.max(...[...d.body.children].map(el => el.getBoundingClientRect().bottom + w.scrollY), 200));
       if (Math.abs(h - last) > 1){ last = h; f.style.height = h + 'px'; } };
     set(); const ro = new ResizeObserver(() => requestAnimationFrame(set)); ro.observe(d.body);
+    // pop-ups inside the tall frame: centre them on the part of the page that is on screen
+    const ps = d.createElement('style'); ps.textContent = '#bowler-card:not(:has(> [data-draw="bowlercard"]:empty)){top:calc(var(--vis-top,0px) + var(--vis-h,100vh) / 2)!important;max-height:calc(var(--vis-h,100vh) * .9)!important}.pr-overlay,.prx-ov{top:var(--vis-top,0px)!important;bottom:auto!important;height:var(--vis-h,100vh)!important}.prx-p{max-height:calc(var(--vis-h,100vh) - 32px)!important}'; d.head.append(ps);
+    const vis = () => { const r = f.getBoundingClientRect(); const top = Math.max(0, -r.top); const h = Math.max(200, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
+      d.documentElement.style.setProperty('--vis-top', top + 'px'); d.documentElement.style.setProperty('--vis-h', h + 'px'); };
+    vis(); addEventListener('scroll', vis, {passive:true}); addEventListener('resize', vis); new ResizeObserver(vis).observe(f);
   } catch (e) { /* stays at screen height and scrolls inside */ }
 }
 function show(id, push){
