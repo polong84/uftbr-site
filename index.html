@@ -131,9 +131,15 @@ if (window.uiSoundToggle) uiSoundToggle(document.getElementById('snd'));
 const tabs = [...document.querySelectorAll('.cat')], stage = document.getElementById('stage'), load = document.getElementById('load');
 const frames = {};
 function fit(f){ // grow the frame to its page's height when the browser allows reading it
-  try { const d = f.contentDocument; if (!d || !d.documentElement) return;
-    const set = () => { const h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0); if (h > 200) f.style.height = h + 'px'; };
-    set(); const ro = new ResizeObserver(set); ro.observe(d.documentElement); if (d.body) ro.observe(d.body);
+  try { const d = f.contentDocument, w = f.contentWindow; if (!d || !d.documentElement) return;
+    // a page that fills "100% of the screen" would grow with the frame forever: let it size to its content instead
+    const s = d.createElement('style'); s.textContent = 'html,body{min-height:0!important;height:auto!important}'; d.head.append(s);
+    const free = () => { [...d.body.querySelectorAll(':scope > *, :scope > * > *')].forEach(el => { const mh = parseFloat(w.getComputedStyle(el).minHeight) || 0;
+      if (mh && Math.abs(mh - f.clientHeight) < 4) el.style.setProperty('min-height', '0', 'important'); }); };
+    let last = 0;
+    const set = () => { free(); const h = Math.ceil(Math.max(...[...d.body.children].map(el => el.getBoundingClientRect().bottom + w.scrollY), 200));
+      if (Math.abs(h - last) > 1){ last = h; f.style.height = h + 'px'; } };
+    set(); const ro = new ResizeObserver(() => requestAnimationFrame(set)); ro.observe(d.body);
   } catch (e) { /* stays at screen height and scrolls inside */ }
 }
 function show(id, push){
