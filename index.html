@@ -169,7 +169,14 @@ html[data-cat=friday-league] .subbar{--sg:linear-gradient(90deg,#1f6bff,#3ba1ff,
     try { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
       document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch (e) { return false; }
   }
-  function openWin(url){ const w = window.open(url, '_blank', 'noopener'); if (!w) location.href = url; }
+  // Open the share page in a new tab and never replace the site itself. With the 'noopener' feature window.open
+  // always returns null, which used to look like a blocked pop-up and sent this whole page away as well.
+  function openWin(url){
+    let w = null; try { w = window.open(url, '_blank'); } catch (e) {}
+    if (w){ try { w.opener = null; } catch (e) {} return; }
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    document.body.append(a); a.click(); a.remove();
+  }
 
   // ---------- share picture (1080 x 1350, Instagram portrait) ----------
   function loadImg(src){ return new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
@@ -190,7 +197,7 @@ html[data-cat=friday-league] .subbar{--sg:linear-gradient(90deg,#1f6bff,#3ba1ff,
     x.fillStyle = acc; x.font = '700 34px "Barlow Condensed", "Arial Narrow", sans-serif'; x.fillText(String(p.category || '').toUpperCase(), 92, 172);
     // photo
     const PW = 420, PH = 540, PX = (W - PW) / 2, PY = 220;
-    x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 50; x.shadowOffsetY = 20; rr(x, PX, PY, PW, PH, 36); x.fillStyle = '#111b33'; x.fill(); x.restore();
+    x.save(); x.fillStyle = 'rgba(0,0,0,.35)'; rr(x, PX + 6, PY + 18, PW, PH, 36); x.fill(); x.restore();
     const img = await loadImg(p.photo);
     x.save(); rr(x, PX, PY, PW, PH, 36); x.clip();
     if (img){ const s = Math.max(PW / img.width, PH / img.height), w = img.width * s, h = img.height * s; x.drawImage(img, PX + (PW - w) / 2, PY + (PH - h) * .2, w, h); }
@@ -211,9 +218,9 @@ html[data-cat=friday-league] .subbar{--sg:linear-gradient(90deg,#1f6bff,#3ba1ff,
     // footer
     x.textAlign = 'center'; x.fillStyle = '#eef2fb'; x.font = '600 32px Inter, system-ui, sans-serif'; x.fillText('uftbr.org', W / 2, 1268);
     x.fillStyle = '#8d9aba'; x.font = '600 24px Inter, system-ui, sans-serif'; x.fillText('Unified Filipino Tenpin Bowlers of Riyadh', W / 2, 1306);
-    return new Promise(res => c.toBlob(b => res(b), 'image/png'));
+    return new Promise(res => c.toBlob(b => res(b), 'image/jpeg', .92));
   }
-  function fileName(p){ return 'UFTBR-' + String(p.name || 'bowler').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.png'; }
+  function fileName(p){ return 'UFTBR-' + String(p.name || 'bowler').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.jpg'; }
   function card(p){ const k = p.tab + '|' + p.key + '|' + JSON.stringify(p.stats || []); let e = cardCache.get(k);
     if (!e){ e = {blob:null}; e.ready = drawCard(p).then(b => (e.blob = b)).catch(() => null); cardCache.set(k, e); if (cardCache.size > 30) cardCache.delete(cardCache.keys().next().value); } return e; }
   function download(blob, name){ const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
@@ -230,7 +237,8 @@ html[data-cat=friday-league] .subbar{--sg:linear-gradient(90deg,#1f6bff,#3ba1ff,
     if (net === 'copy'){ const ok = await copy(url); return toast(ok ? 'Profile link copied.' : url, ok ? 2500 : 8000); }
     if (net === 'instagram'){
       const e = card(p);
-      if (e.blob && navigator.canShare){ const f = new File([e.blob], fileName(p), {type:'image/png'});
+      if (!e.blob && MOBILE && navigator.canShare){ toast('Preparing picture…', 1500); await Promise.race([e.ready, new Promise(r => setTimeout(r, 3000))]); }
+      if (e.blob && navigator.canShare){ const f = new File([e.blob], fileName(p), {type:'image/jpeg'});
         if (navigator.canShare({files:[f]})){ copy(url);
           try { await navigator.share({files:[f], title: p.name + ' · UFTBR'}); toast('Pick Instagram (Story, Feed or Chats). The profile link is copied for your caption.', 5200); } catch (err) { /* closed the share sheet */ }
           return; } }
@@ -272,10 +280,11 @@ html[data-cat=friday-league] .subbar{--sg:linear-gradient(90deg,#1f6bff,#3ba1ff,
       b.title = id === 'copy' ? 'Copy a link to this profile' : 'Share this profile on ' + label; b.setAttribute('aria-label', b.title);
       b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[id]}</svg><span>${label}</span>`;
       b.addEventListener('click', e => { e.stopPropagation(); const p = getPayload(); if (p) to(id, p); });
-      if (id === 'instagram'){ const warm = () => { const p = getPayload(); if (p) card(p); }; b.addEventListener('pointerenter', warm); b.addEventListener('focus', warm); b.addEventListener('touchstart', warm, {passive:true}); }
+      if (id === 'instagram'){ const warm = () => { const p = getPayload(); if (p) card(p); }; b.addEventListener('pointerenter', warm); b.addEventListener('focus', warm); }
       bar.append(b); });
     slot.replaceChildren(bar);
-    const p = getPayload(); if (p) setTimeout(() => card(p), 400);   // have the Instagram picture ready before the tap
+    const p = getPayload();   // have the Instagram picture ready before the tap, using idle time only
+    if (p){ const ric = window.requestIdleCallback || (f => setTimeout(f, 1500)); ric(() => card(p), {timeout: 4000}); }
     return bar;
   }
 
