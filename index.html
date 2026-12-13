@@ -247,16 +247,16 @@ html[data-cat=friday-league] .subbar{--sg:linear-gradient(90deg,#1f6bff,#3ba1ff,
     copy:'<path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/>'
   };
   const NETS = [['whatsapp','WhatsApp','#25d366'],['messenger','Messenger','#0a84ff'],['facebook','Facebook','#1877f2'],['instagram','Instagram','#e1306c'],['copy','Copy link','#8d9aba']];
-  const PAGE_CSS = `.ufs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
-    .ufs-l{font:700 11px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d9aba;margin-right:2px}
-    .ufs-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;min-width:38px;padding:0 13px 0 10px;border-radius:999px;cursor:pointer;
-      font:600 13px/1 Inter,system-ui,sans-serif;color:#fff;background:var(--c);border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .12s,filter .12s}
-    .ufs-b svg{width:19px;height:19px;flex:0 0 auto}
+  const PAGE_CSS = `.ufs{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 0 4px}
+    .ufs-l{font:700 9px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8d9aba;margin-right:2px}
+    .ufs-b{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:25px;min-width:25px;padding:0 9px 0 7px;border-radius:999px;cursor:pointer;
+      font:600 9px/1 Inter,system-ui,sans-serif;color:#fff;background:var(--c);border:1px solid rgba(255,255,255,.14);box-shadow:0 3px 9px rgba(0,0,0,.35);transition:transform .12s,filter .12s}
+    .ufs-b svg{width:13px;height:13px;flex:0 0 auto}
     .ufs-b.instagram{background:linear-gradient(45deg,#f9a825,#e1306c 45%,#833ab4)}
     .ufs-b.copy{background:rgba(255,255,255,.08);color:#dfe7fb}
     .ufs-b:hover{filter:brightness(1.12);transform:translateY(-1px)} .ufs-b:active{transform:translateY(1px)}
     .ufs-b:focus-visible{outline:2px solid #ffc53d;outline-offset:2px}
-    @media (max-width:560px){.ufs-b{padding:0;width:42px;height:42px}.ufs-b span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+    @media (max-width:560px){.ufs-b{padding:0;width:28px;height:28px}.ufs-b span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
     @media print{.ufs{display:none!important}}`;
   function mount(slot, getPayload){
     const d = slot.ownerDocument;
