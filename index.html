@@ -229,7 +229,17 @@ html[data-cat=friday-league] .subbar{--sg:linear-gradient(90deg,#1f6bff,#3ba1ff,
   async function to(net, p){
     const url = linkFor(p), text = textFor(p);
     if (net === 'whatsapp') return openWin('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url));
-    if (net === 'facebook') return openWin('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '&quote=' + encodeURIComponent(text));
+    if (net === 'facebook'){
+      // Phones: Facebook's web sharer often hangs in mobile browsers and in-app browsers, so hand the link
+      // to the phone's own share menu (Facebook is listed there). The site itself never navigates away.
+      if (MOBILE && navigator.share){
+        try { await navigator.share({title: p.name + ' · UFTBR', text: text, url: url}); }
+        catch (err){ if (err && err.name !== 'AbortError'){ const ok = await copy(url); toast(ok ? 'Link copied: paste it into a Facebook post.' : url, 6000); } }
+        return;
+      }
+      if (MOBILE){ const ok = await copy(url); toast(ok ? 'Link copied: open Facebook and paste it into a post.' : url, 6000); return; }
+      return openWin('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '&quote=' + encodeURIComponent(text));
+    }
     if (net === 'messenger'){
       if (MOBILE){ location.href = 'fb-messenger://share/?link=' + encodeURIComponent(url); setTimeout(() => { if (!document.hidden) { copy(url); toast('Messenger app not found here: link copied, paste it into a chat.'); } }, 1600); return; }
       const ok = await copy(url); openWin('https://www.messenger.com/'); return toast(ok ? 'Link copied: paste it into a Messenger chat.' : 'Open Messenger and paste this link: ' + url, 6000);
