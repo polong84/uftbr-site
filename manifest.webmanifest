@@ -22,7 +22,7 @@
   "shortcuts": [
     {"name": "Friday Family League", "short_name": "Friday", "url": "/?source=app#friday-league", "icons": [{"src": "/lane-legends-icons/icons/icon-96.png", "sizes": "96x96"}]},
     {"name": "Monthly Championship", "short_name": "Monthly", "url": "/?source=app#monthly-championship", "icons": [{"src": "/lane-legends-icons/icons/icon-96.png", "sizes": "96x96"}]},
-    {"name": "Double Threat", "short_name": "Double", "url": "/?source=app#double-threat", "icons": [{"src": "/lane-legends-icons/icons/icon-96.png", "sizes": "96x96"}]},
+    {"name": "Double Threat", "short_name": "Double Threat", "url": "/?source=app#double-threat", "icons": [{"src": "/lane-legends-icons/icons/icon-96.png", "sizes": "96x96"}]},
     {"name": "Extra Fun Games", "short_name": "Fun Games", "url": "/?source=app#fun-games", "icons": [{"src": "/lane-legends-icons/icons/icon-96.png", "sizes": "96x96"}]}
   ],
   "screenshots": [
