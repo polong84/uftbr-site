@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Lane Legends 2026",
+  "short_name": "Lane Legends",
+  "description": "Live standings, results, rankings and bowler profiles for the Friday Family League, Monthly Championship, Double Threat and Extra Fun Games.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#060a15",
+  "theme_color": "#060a15",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["sports"],
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Friday Family League", "short_name": "Friday", "url": "/?source=app#friday-league", "icons": [{"src": "/icons/icon-96.png", "sizes": "96x96"}]},
+    {"name": "Monthly Championship", "short_name": "Monthly", "url": "/?source=app#monthly-championship", "icons": [{"src": "/icons/icon-96.png", "sizes": "96x96"}]},
+    {"name": "Double Threat", "short_name": "Double", "url": "/?source=app#double-threat", "icons": [{"src": "/icons/icon-96.png", "sizes": "96x96"}]},
+    {"name": "Extra Fun Games", "short_name": "Fun Games", "url": "/?source=app#fun-games", "icons": [{"src": "/icons/icon-96.png", "sizes": "96x96"}]}
+  ],
+  "screenshots": [
+    {"src": "/icons/screen-1.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Friday Family League standings"},
+    {"src": "/icons/screen-2.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Bowler profile with achievements"}
+  ]
+}

@@ -18,7 +18,19 @@
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><!--LL-APP-HEAD-->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#060a15">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Lane Legends">
+<meta name="application-name" content="Lane Legends">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<script>(function(){var s=false;try{s=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1\b/.test(location.search);}catch(e){}if(s)document.documentElement.classList.add('app');})();</script>
+<!--/LL-APP-HEAD-->
+</head><body>
 <!--LL-INTRO-->
 <style id="ll-intro-css">
 #llx{position:fixed;inset:0;z-index:2147483000;overflow:hidden;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent;
@@ -471,7 +483,7 @@ function fit(f){ // grow the frame to its page's height when the browser allows 
     set(); const ro = new ResizeObserver(() => requestAnimationFrame(set)); ro.observe(d.body);
     // pop-ups inside the tall frame: centre them on the part of the page that is on screen
     const ps = d.createElement('style'); ps.textContent = '#bowler-card:not(:has(> [data-draw="bowlercard"]:empty)){top:calc(var(--vis-top,0px) + var(--vis-h,100vh) / 2)!important;max-height:calc(var(--vis-h,100vh) * .9)!important}#team-card:not(:has(> [data-draw="teamcard"]:empty)){top:calc(var(--vis-top,0px) + var(--vis-h,100vh) / 2)!important;max-height:calc(var(--vis-h,100vh) * .9)!important}.pr-overlay,.prx-ov{top:var(--vis-top,0px)!important;bottom:auto!important;height:var(--vis-h,100vh)!important}.prx-p{max-height:calc(var(--vis-h,100vh) - 32px)!important}'; d.head.append(ps);
-    const vis = () => { const r = f.getBoundingClientRect(); const top = Math.max(0, -r.top); const h = Math.max(200, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
+    const vis = () => { const r = f.getBoundingClientRect(); const top = Math.max(0, -r.top); const h = Math.max(200, Math.min(innerHeight - (window.LL_BAR_H || 0), r.bottom) - Math.max(0, r.top));
       d.documentElement.style.setProperty('--vis-top', top + 'px'); d.documentElement.style.setProperty('--vis-h', h + 'px'); };
     vis(); addEventListener('scroll', vis, {passive:true}); addEventListener('resize', vis); new ResizeObserver(vis).observe(f);
   } catch (e) { /* stays at screen height and scrolls inside */ }
@@ -502,4 +514,137 @@ show(start || tabs[0].dataset.id);
 if (window.UFTBRShare) UFTBRShare.openFromLink(frames);
 }
 </script>
+<!--LL-APP-->
+<style id="ll-app-css">
+/* ===== installed app: slim app bar, bottom tab bar, no big website header ===== */
+html.app body{padding-bottom:calc(66px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+html.app header.top,html.app .subbar{display:none!important}
+.llapp-bar,.llapp-nav{display:none}
+html.app .llapp-bar{display:flex;position:sticky;top:0;z-index:50;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:linear-gradient(180deg,rgba(6,10,21,.96),rgba(6,10,21,.9));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(140,160,210,.14)}
+.llapp-bar:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--llac-g,linear-gradient(90deg,#3ba1ff,#36e0b0,#ffc53d));opacity:.9}
+.llapp-bar img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 4px 12px rgba(0,0,0,.4);flex:none}
+.llapp-id{flex:1;min-width:0;line-height:1}
+.llapp-id b{display:block;font:400 19px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#fff;white-space:nowrap}
+.llapp-id b span{background:linear-gradient(90deg,#3a9eff,#7fe8cf 50%,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;margin-left:5px}
+.llapp-id small{display:block;margin-top:4px;font:700 10.5px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--llac,#8d9aba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.llapp-btn{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid rgba(140,160,210,.22);background:rgba(255,255,255,.04);color:#dfe7fb;display:grid;place-items:center;font-size:16px;padding:0;cursor:pointer}
+.llapp-btn svg{width:19px;height:19px}
+.llapp-btn:active{transform:scale(.94);background:rgba(255,255,255,.1)}
+.llapp-btn.spin svg{animation:llspin2 .8s linear infinite}@keyframes llspin2{to{transform:rotate(360deg)}}
+.llapp-btn .snd-t{display:none}
+html.app .llapp-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(9,14,30,.94),rgba(5,8,18,.98));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(140,160,210,.16);box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+.llapp-nav button{--a:#8d9aba;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px 5px;border:0;background:none;color:#8d9aba;cursor:pointer;border-radius:14px;
+  font:700 10.5px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;transition:color .2s}
+.llapp-nav button svg{width:24px;height:24px;transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.llapp-nav button:before{content:'';position:absolute;top:-6px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--a);opacity:0;transform:scaleX(.3);transition:.25s}
+.llapp-nav button[aria-selected=true]{color:var(--a)}
+.llapp-nav button[aria-selected=true]:before{opacity:1;transform:none;box-shadow:0 0 12px var(--a)}
+.llapp-nav button[aria-selected=true] svg{transform:translateY(-1px) scale(1.12);filter:drop-shadow(0 0 8px var(--a))}
+.llapp-nav button:active{background:rgba(255,255,255,.05)}
+.llapp-nav .n1{--a:#3ba1ff}.llapp-nav .n2{--a:#ffc53d}.llapp-nav .n3{--a:#9fb8ff}.llapp-nav .n4{--a:#36e0b0}
+html.app[data-cat=friday-league]{--llac:#3ba1ff;--llac-g:linear-gradient(90deg,#1f6bff,#3ba1ff,#7cc4ff)}
+html.app[data-cat=monthly-championship]{--llac:#ffc53d;--llac-g:linear-gradient(90deg,#ff9a1f,#ffc53d,#ffe08a)}
+html.app[data-cat=double-threat]{--llac:#9fb8ff;--llac-g:linear-gradient(90deg,#ffc53d,#3ba1ff)}
+html.app[data-cat=fun-games]{--llac:#36e0b0;--llac-g:linear-gradient(90deg,#12a88a,#36e0b0,#9ff5d8)}
+html.app #stage{border-top:0}
+html.app .ufs-toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+.llapp-off{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;padding:7px 14px;border-radius:999px;background:#3b2a07;border:1px solid #ffc53d;color:#ffe9a8;font:600 12px/1.2 Inter,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.45);display:none}
+html.app.offline .llapp-off{display:block}
+/* ===== website on a phone: "Get the app" ===== */
+.llget{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;display:none;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(14,24,50,.96),rgba(6,10,21,.96));border:1px solid rgba(127,232,207,.45);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(54,224,176,.18);
+  color:#fff;font:600 13px/1.1 Inter,sans-serif;animation:llgetin .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes llgetin{from{opacity:0;transform:translateY(20px)}}
+.llget.on{display:flex}
+.llget img{width:34px;height:34px;border-radius:9px}
+.llget b{display:block;font:400 15px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.llget small{display:block;margin-top:3px;color:#9fdcc9;font-size:11px;font-weight:500}
+.llget .go{margin-left:4px;padding:8px 12px;border-radius:11px;border:0;background:linear-gradient(135deg,#7fe8cf,#36e0b0);color:#03261c;font:800 12px/1 Inter,sans-serif;cursor:pointer}
+.llget .x{width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.06);color:#9aa6c2;font-size:15px;line-height:1;cursor:pointer}
+html.app .llget{display:none!important}
+.llsheet{position:fixed;inset:0;z-index:2147483100;display:none;align-items:flex-end;justify-content:center;background:rgba(2,5,14,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.llsheet.on{display:flex}
+.llsheet .p{width:min(520px,100%);margin:0 8px calc(8px + env(safe-area-inset-bottom));padding:18px 18px 16px;border-radius:22px;background:linear-gradient(180deg,#101a33,#070c1a);border:1px solid rgba(140,160,210,.25);
+  box-shadow:0 -10px 40px rgba(0,0,0,.6);color:#eef2fb;font:14px/1.45 Inter,sans-serif;animation:llsh .35s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes llsh{from{transform:translateY(40px);opacity:0}}
+.llsheet .hd{display:flex;align-items:center;gap:12px}.llsheet .hd img{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.llsheet h3{margin:0;font:400 24px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}.llsheet .hd small{color:#9aa6c2}
+.llsheet ol{margin:14px 0 4px;padding:0;list-style:none;counter-reset:s}
+.llsheet li{counter-increment:s;display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(140,160,210,.12)}
+.llsheet li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#36e0b0;color:#03261c;font:800 12px/1 Inter,sans-serif}
+.llsheet li svg{width:20px;height:20px;vertical-align:-4px;color:#3ba1ff}
+.llsheet .ok{width:100%;margin-top:10px;padding:12px;border-radius:14px;border:0;background:linear-gradient(135deg,#7fe8cf,#36e0b0);color:#03261c;font:800 14px/1 Inter,sans-serif;cursor:pointer}
+</style>
+<div class="llapp-bar" role="banner">
+  <img src="/icons/icon-192.png" alt="">
+  <div class="llapp-id"><b>Lane Legends<span>2026</span></b><small id="llapp-cat">Friday Family League</small></div>
+  <button class="llapp-btn" id="llapp-snd" type="button" aria-label="Sound"></button>
+  <button class="llapp-btn" id="llapp-ref" type="button" aria-label="Refresh results" title="Refresh results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
+</div>
+<nav class="llapp-nav" aria-label="Categories">
+  <button class="n1" data-go="friday-league" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2" fill="currentColor" stroke="none"/></svg>Friday</button>
+  <button class="n2" data-go="monthly-championship" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Monthly</button>
+  <button class="n3" data-go="double-threat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Double</button>
+  <button class="n4" data-go="fun-games" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l2.6 5.5 6 .7-4.4 4.1 1.2 6L12 16.1 6.6 19l1.2-6L3.4 9l6-.7z"/></svg>Fun Games</button>
+</nav>
+<div class="llapp-off" role="status">Offline · showing the last saved results</div>
+<div class="llget" id="llget" role="complementary" aria-label="Install the app">
+  <img src="/icons/icon-192.png" alt=""><div><b>Lane Legends app</b><small>Free · on your home screen</small></div>
+  <button class="go" type="button">Install</button><button class="x" type="button" aria-label="Not now">×</button>
+</div>
+<div class="llsheet" id="llsheet" role="dialog" aria-modal="true" aria-label="Install Lane Legends"><div class="p">
+  <div class="hd"><img src="/icons/icon-192.png" alt=""><div><h3>Lane Legends 2026</h3><small>Install the app on your phone</small></div></div>
+  <ol id="llsteps"></ol>
+  <button class="ok" type="button">Got it</button>
+</div></div>
+<script>
+(function(){
+  var H = document.documentElement, APP = H.classList.contains('app');
+  var bar = document.querySelector('.llapp-bar'); if (bar) document.body.prepend(bar);
+  var NAMES = {'friday-league':'Friday Family League','monthly-championship':'Monthly Championship','double-threat':'Double Threat · Both Leagues','fun-games':'Extra Fun Games'};
+  var nav = document.querySelector('.llapp-nav'), catEl = document.getElementById('llapp-cat');
+  function haptic(){ try { if (navigator.vibrate) navigator.vibrate(8); } catch(e){} }
+  function sync(){ var c = H.dataset.cat || 'friday-league'; if (catEl) catEl.textContent = NAMES[c] || '';
+    nav && nav.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.go === c)); }); }
+  if (nav) nav.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; haptic();
+    var t = document.querySelector('.cat[data-id="' + b.dataset.go + '"]');
+    if (t){ if (H.dataset.cat === b.dataset.go) { scrollTo({top:0, behavior:'smooth'}); } else { t.click(); scrollTo(0, 0); } } sync(); });
+  new MutationObserver(sync).observe(H, {attributes:true, attributeFilter:['data-cat']}); sync();
+  // pop-ups inside a category: keep them clear of the bottom tab bar
+  window.LL_BAR_H = APP ? (nav ? nav.offsetHeight || 66 : 66) : 0;
+  addEventListener('resize', function(){ if (APP && nav) window.LL_BAR_H = nav.offsetHeight || 66; });
+  var snd = document.getElementById('llapp-snd'); if (snd && window.uiSoundToggle) uiSoundToggle(snd);
+  var ref = document.getElementById('llapp-ref'); if (ref) ref.addEventListener('click', function(){ haptic(); ref.classList.add('spin'); location.reload(); });
+  function net(){ H.classList.toggle('offline', !navigator.onLine); } addEventListener('online', net); addEventListener('offline', net); net();
+  // offline support + install
+  if ('serviceWorker' in navigator && (/^https:$/.test(location.protocol) || location.hostname === 'localhost')) addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+  if (APP) return;
+  // ----- website on a phone: offer the app -----
+  var get = document.getElementById('llget'), sheet = document.getElementById('llsheet'), steps = document.getElementById('llsteps'), deferred = null;
+  var UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA)), AND = /Android/.test(UA);
+  var INAPP = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Messenger|MicroMessenger/i.test(UA), SAF = IOS && /Safari/.test(UA) && !/CriOS|FxiOS|EdgiOS/.test(UA);
+  var MOB = IOS || AND || /Mobile/.test(UA);
+  function snoozed(){ try { return +localStorage.getItem('ll-get-x') > Date.now(); } catch(e){ return false; } }
+  function hide(days){ get.classList.remove('on'); try { localStorage.setItem('ll-get-x', String(Date.now() + days * 864e5)); } catch(e){} }
+  function showGet(){ if (!MOB || snoozed()) return; setTimeout(function(){ if (!document.getElementById('llx')) get.classList.add('on'); else setTimeout(showGet, 1500); }, 1800); }
+  var SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  var MENU = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  function sheetFor(){ var L;
+    if (INAPP) L = ['Tap the <b>⋯</b> menu at the top of this screen', 'Choose <b>Open in browser</b> (' + (IOS ? 'Safari' : 'Chrome') + ')', 'Then tap <b>Install</b> on uftbr.org again'];
+    else if (IOS && !SAF) L = ['Open <b>uftbr.org</b> in <b>Safari</b>', 'Tap the <b>Share</b> button ' + SHARE, 'Choose <b>Add to Home Screen</b>, then <b>Add</b>'];
+    else if (IOS) L = ['Tap the <b>Share</b> button ' + SHARE + ' in Safari', 'Scroll down and choose <b>Add to Home Screen</b>', 'Tap <b>Add</b>: Lane Legends appears on your home screen'];
+    else L = ['Tap the browser menu ' + MENU + ' (top right)', 'Choose <b>Install app</b> or <b>Add to Home screen</b>', 'Tap <b>Install</b>: Lane Legends appears with your apps'];
+    steps.innerHTML = L.map(function(s){ return '<li><span>' + s + '</span></li>'; }).join(''); sheet.classList.add('on'); }
+  addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; showGet(); });
+  addEventListener('appinstalled', function(){ hide(3650); });
+  get.querySelector('.go').addEventListener('click', function(){ if (deferred){ deferred.prompt(); deferred.userChoice.then(function(c){ if (c && c.outcome === 'accepted') hide(3650); deferred = null; }); } else sheetFor(); });
+  get.querySelector('.x').addEventListener('click', function(){ hide(14); });
+  sheet.addEventListener('click', function(e){ if (e.target === sheet || e.target.closest('.ok')) sheet.classList.remove('on'); });
+  if (IOS || INAPP || (MOB && !('onbeforeinstallprompt' in window))) showGet();
+  else setTimeout(function(){ if (!deferred && MOB) showGet(); }, 4000);
+})();
+</script>
+<!--/LL-APP-->
 </body></html>
