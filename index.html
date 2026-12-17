@@ -533,10 +533,12 @@ html.app .llapp-bar{display:flex;position:sticky;top:0;z-index:50;align-items:ce
 .llapp-btn:active{transform:scale(.94);background:rgba(255,255,255,.1)}
 .llapp-btn.spin svg{animation:llspin2 .8s linear infinite}@keyframes llspin2{to{transform:rotate(360deg)}}
 .llapp-btn .snd-t{display:none}
-html.app .llapp-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+html.app .llapp-nav{display:grid;grid-template-columns:.9fr 1fr 1.35fr 1.05fr;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,rgba(9,14,30,.94),rgba(5,8,18,.98));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(140,160,210,.16);box-shadow:0 -10px 30px rgba(0,0,0,.45)}
 .llapp-nav button{--a:#8d9aba;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px 5px;border:0;background:none;color:#8d9aba;cursor:pointer;border-radius:14px;
-  font:700 10.5px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;transition:color .2s}
+  font:700 10.5px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:color .2s}
+@media (max-width:400px){.llapp-nav button{letter-spacing:.07em}}
+@media (max-width:350px){.llapp-nav button{letter-spacing:.03em;font-size:10px}}
 .llapp-nav button svg{width:24px;height:24px;transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
 .llapp-nav button:before{content:'';position:absolute;top:-6px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--a);opacity:0;transform:scaleX(.3);transition:.25s}
 .llapp-nav button[aria-selected=true]{color:var(--a)}
@@ -586,7 +588,7 @@ html.app .llget{display:none!important}
 <nav class="llapp-nav" aria-label="Categories">
   <button class="n1" data-go="friday-league" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.2" fill="currentColor" stroke="none"/></svg>Friday</button>
   <button class="n2" data-go="monthly-championship" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Monthly</button>
-  <button class="n3" data-go="double-threat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Double</button>
+  <button class="n3" data-go="double-threat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Double Threat</button>
   <button class="n4" data-go="fun-games" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l2.6 5.5 6 .7-4.4 4.1 1.2 6L12 16.1 6.6 19l1.2-6L3.4 9l6-.7z"/></svg>Fun Games</button>
 </nav>
 <div class="llapp-off" role="status">Offline · showing the last saved results</div>
