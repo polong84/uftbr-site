@@ -539,16 +539,24 @@ html.app .llapp-nav{display:grid;grid-template-columns:.9fr 1fr 1.35fr 1.05fr;po
   font:700 10.5px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:color .2s}
 @media (max-width:400px){.llapp-nav button{letter-spacing:.07em}}
 @media (max-width:350px){.llapp-nav button{letter-spacing:.03em;font-size:10px}}
-.llapp-nav button svg{width:24px;height:24px;transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
-.llapp-nav button:before{content:'';position:absolute;top:-6px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--a);opacity:0;transform:scaleX(.3);transition:.25s}
-.llapp-nav button[aria-selected=true]{color:var(--a)}
-.llapp-nav button[aria-selected=true]:before{opacity:1;transform:none;box-shadow:0 0 12px var(--a)}
-.llapp-nav button[aria-selected=true] svg{transform:translateY(-1px) scale(1.12);filter:drop-shadow(0 0 8px var(--a))}
-.llapp-nav button:active{background:rgba(255,255,255,.05)}
-.llapp-nav .n1{--a:#3ba1ff}.llapp-nav .n2{--a:#ffc53d}.llapp-nav .n3{--a:#9fb8ff}.llapp-nav .n4{--a:#36e0b0}
+.llapp-nav button{z-index:0;overflow:hidden;margin:0 2px;transition:color .25s,transform .15s}
+.llapp-nav button svg{width:24px;height:24px;color:var(--a);opacity:.62;transition:transform .3s cubic-bezier(.2,.9,.3,1.3),opacity .25s,color .25s}
+.llapp-nav button:after{content:'';position:absolute;inset:0;z-index:-1;border-radius:14px;background:var(--bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 6px rgba(0,0,0,.18),0 6px 18px var(--gl);
+  opacity:0;transform:scale(.7) translateY(6px);transition:opacity .28s,transform .38s cubic-bezier(.2,.9,.3,1.25)}
+.llapp-nav button[aria-selected=true]{color:var(--fg)}
+.llapp-nav button[aria-selected=true]:after{opacity:1;transform:none}
+.llapp-nav button[aria-selected=true] svg{color:var(--fg);opacity:1;transform:translateY(-1px) scale(1.1);filter:drop-shadow(0 1px 0 rgba(255,255,255,.25))}
+.llapp-nav button:active{transform:scale(.94)}
+.llapp-nav .rip{position:absolute;z-index:-1;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--a);opacity:.45;pointer-events:none;animation:llrip .55s ease-out forwards}
+@keyframes llrip{to{transform:scale(14);opacity:0}}
+/* one colour per category */
+.llapp-nav .n1{--a:#4aa8ff;--fg:#fff;--bg:linear-gradient(160deg,#6cc0ff 0%,#2f86ff 55%,#1c5fe0 100%);--gl:rgba(47,134,255,.55)}
+.llapp-nav .n2{--a:#ffc53d;--fg:#2a1600;--bg:linear-gradient(160deg,#ffe48f 0%,#ffc53d 50%,#f29b12 100%);--gl:rgba(255,183,40,.5)}
+.llapp-nav .n3{--a:#b48cff;--fg:#fff;--bg:linear-gradient(160deg,#cdb0ff 0%,#9a6bff 50%,#6c3df0 100%);--gl:rgba(140,90,255,.55)}
+.llapp-nav .n4{--a:#36e0b0;--fg:#03261c;--bg:linear-gradient(160deg,#9ff7dc 0%,#36e0b0 50%,#13a982 100%);--gl:rgba(54,224,176,.5)}
 html.app[data-cat=friday-league]{--llac:#3ba1ff;--llac-g:linear-gradient(90deg,#1f6bff,#3ba1ff,#7cc4ff)}
 html.app[data-cat=monthly-championship]{--llac:#ffc53d;--llac-g:linear-gradient(90deg,#ff9a1f,#ffc53d,#ffe08a)}
-html.app[data-cat=double-threat]{--llac:#9fb8ff;--llac-g:linear-gradient(90deg,#ffc53d,#3ba1ff)}
+html.app[data-cat=double-threat]{--llac:#b48cff;--llac-g:linear-gradient(90deg,#6c3df0,#b48cff,#e0ceff)}
 html.app[data-cat=fun-games]{--llac:#36e0b0;--llac-g:linear-gradient(90deg,#12a88a,#36e0b0,#9ff5d8)}
 html.app #stage{border-top:0}
 html.app .ufs-toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}
@@ -605,11 +613,13 @@ html.app .llget{display:none!important}
 (function(){
   var H = document.documentElement, APP = H.classList.contains('app');
   var bar = document.querySelector('.llapp-bar'); if (bar) document.body.prepend(bar);
-  var NAMES = {'friday-league':'Friday Family League','monthly-championship':'Monthly Championship','double-threat':'Double Threat · Both Leagues','fun-games':'Extra Fun Games'};
+  var NAMES = {'friday-league':'Friday Family League','monthly-championship':'Monthly Championship','double-threat':'Double Threat','fun-games':'Extra Fun Games'};
   var nav = document.querySelector('.llapp-nav'), catEl = document.getElementById('llapp-cat');
   function haptic(){ try { if (navigator.vibrate) navigator.vibrate(8); } catch(e){} }
   function sync(){ var c = H.dataset.cat || 'friday-league'; if (catEl) catEl.textContent = NAMES[c] || '';
     nav && nav.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-selected', String(b.dataset.go === c)); }); }
+  if (nav) nav.addEventListener('pointerdown', function(e){ var b = e.target.closest('button'); if (!b) return; var r = b.getBoundingClientRect(), d = document.createElement('span'); d.className = 'rip';
+    d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px'; b.append(d); setTimeout(function(){ d.remove(); }, 600); });
   if (nav) nav.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; haptic();
     var t = document.querySelector('.cat[data-id="' + b.dataset.go + '"]');
     if (t){ if (H.dataset.cat === b.dataset.go) { scrollTo({top:0, behavior:'smooth'}); } else { t.click(); scrollTo(0, 0); } } sync(); });
