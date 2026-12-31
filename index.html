@@ -240,6 +240,64 @@ html[data-cat=fun-games] .subbar{--sg:linear-gradient(90deg,#12a88a,#36e0b0,#9ff
 .load.on{opacity:1}
 @keyframes ld{0%{transform:scaleX(0)}60%{transform:scaleX(.8)}100%{transform:scaleX(1);opacity:0}}
 </style>
+<!--LL-LIVE: Watch Live. The video link lives in /live-link.txt (paste the Facebook video link there; write "off" to hide this section) -->
+<style>
+.lllive{background:radial-gradient(700px 260px at 50% -10%,rgba(255,59,78,.2),transparent 70%),#070c1a;padding:14px clamp(14px,3vw,32px) 18px}
+.lllive[hidden]{display:none}
+.lllive .in{max-width:1000px;margin:0 auto}
+.lllive .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lllive .bdg{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:7px;background:#d81f35;color:#fff;font:700 13px/1 var(--cond);letter-spacing:.14em;text-transform:uppercase}
+.lllive .bdg i{width:8px;height:8px;border-radius:50%;background:#fff;animation:lllp 1.4s infinite}
+.lllive.wait .bdg,.lllive.past .bdg{background:#24335c}.lllive.wait .bdg i,.lllive.past .bdg i{display:none}
+@keyframes lllp{50%{opacity:.25}}
+.lllive .tx{flex:1 1 200px}
+.lllive h2{margin:0;font:400 clamp(20px,3vw,30px)/1.05 var(--disp);text-transform:uppercase;color:#fff}
+.lllive p{margin:4px 0 0;font-size:13px;color:#b9c4de}
+.lllive .fb{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#1769e0;color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none}
+.lllive .fb[hidden]{display:none}
+.lllive .vid{position:relative;margin-top:14px;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.lllive .vid[hidden]{display:none}
+.lllive .vid iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+</style>
+<section class="lllive" id="live" aria-label="Watch live" hidden><div class="in">
+  <div class="hd"><span class="bdg"><i></i><span id="lll-b"></span></span>
+    <div class="tx"><h2>New Year Strike Challenge 2027</h2><p id="lll-p"></p></div>
+    <a class="fb" id="lll-a" target="_blank" rel="noopener" hidden>Open on Facebook</a></div>
+  <div class="vid" id="lll-v" hidden></div>
+</div></section>
+<script>
+(function(){
+  var S = document.getElementById('live'), B = document.getElementById('lll-b'), P = document.getElementById('lll-p'), A = document.getElementById('lll-a'), V = document.getElementById('lll-v');
+  var END = Date.parse('2027-01-02T00:00:00+03:00'), cur = null, w0 = 0;
+  function link(t){ // accepts a plain link or Facebook's whole embed code
+    var m = t.match(/https?:\/\/[^\s"'<>]+/); if (!m) return '';
+    try { var u = new URL(m[0].replace(/&amp;/g, '&'));
+      if (/(^|\.)facebook\.com$/.test(u.hostname) && u.pathname.indexOf('/plugins/') === 0 && u.searchParams.get('href')) u = new URL(u.searchParams.get('href'));
+      if (u.protocol !== 'https:' || !/(^|\.)(facebook\.com|fb\.watch)$/.test(u.hostname)) return '';
+      var v = u.searchParams.get('v'); if (/^\d+$/.test(v || '')) return 'https://www.facebook.com/watch/?v=' + v;
+      if (u.hostname !== 'fb.watch') u.hostname = 'www.facebook.com';
+      u.search = ''; u.hash = ''; return u.href;
+    } catch (e) { return ''; } }
+  function size(){ var f = V.firstChild; if (f && w0) f.style.transform = 'scale(' + V.clientWidth / w0 + ')'; }
+  function draw(t){
+    var u = link(t), past = Date.now() > END, key = u + past + /^\s*off\s*$/i.test(t); if (key === cur) return; cur = key;
+    S.hidden = /^\s*off\s*$/i.test(t) || (!u && past);
+    S.classList.toggle('wait', !u); S.classList.toggle('past', !!u && past);
+    B.textContent = !u ? 'Today' : past ? 'Replay' : 'Watch live';
+    P.textContent = !u ? 'Friday 1 January, 1:30 PM Riyadh time. The live video will appear here.' : 'Tap the video for sound. If it does not play, open it on Facebook.';
+    A.hidden = V.hidden = !u; if (u) A.href = u; else A.removeAttribute('href');
+    if (V.dataset.u === u) return; V.dataset.u = u; V.textContent = ''; if (!u) return;
+    w0 = Math.max(320, V.clientWidth); var h = Math.round(w0 * 9 / 16), f = document.createElement('iframe');
+    f.title = 'New Year Strike Challenge 2027 live video'; f.width = w0; f.height = h; f.allowFullscreen = true; f.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen';
+    f.src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(u) + '&show_text=false&autoplay=true&mute=1&width=' + w0 + '&height=' + h;
+    V.append(f); size(); }
+  function check(){ if (document.hidden) return;
+    fetch('/live-link.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ if (r.status === 404) return ''; if (!r.ok) throw 0; return r.text(); }).then(draw).catch(function(){ if (cur === null) draw(''); }); }
+  addEventListener('resize', size); document.addEventListener('visibilitychange', check);
+  check(); setInterval(check, 60000);
+})();
+</script>
+<!--/LL-LIVE-->
 <main id="stage" role="tabpanel" aria-live="polite"><div class="load" id="load"></div></main>
 
 <script>// UFTBR click sounds — same sound and on/off setting as the Friday League page
