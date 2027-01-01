@@ -1,6 +1,6 @@
-// Lane Legends 2026 app: works offline with the last results it saw, always tries for fresh results first.
-const CACHE = 'll-2026-v2';
-const CORE = ['/lane-legends-icons/icons/icon-192.png', '/lane-legends-icons/icons/icon-512.png', '/lane-legends-icons/icons/apple-touch-icon.png', '/manifest.webmanifest'];
+// Lane Legends app: works offline with the last results it saw, always tries for fresh results first.
+const CACHE = 'lane-legends-v3';
+const CORE = ['/ll-icon-192.png', '/ll-icon-512.png', '/ll-apple-touch-icon.png', '/manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
